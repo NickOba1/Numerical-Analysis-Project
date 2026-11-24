@@ -17,15 +17,13 @@ rate of return has to be found, and the risk of a loss has to be estimated.
 
 ## Order of work
 
+```
 Step 0  (A)  ──┬──> Step 1 (A) ──> Step 2 (A)
                │
                └──> Step 3 (B) ──┬──> Step 4 (B)
                                  │
                                  └──> Step 5 (C)
-
-Everything waits on step 0, so the toolbox gets built first, together, on day one.
-C starts on the report structure and figure style while waiting for step 3.
-
+```
 ## What each person hands over
 
 - **A** — a working `numlib.py`; the three true costs with verification output;
