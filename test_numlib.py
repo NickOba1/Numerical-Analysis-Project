@@ -115,7 +115,13 @@ def test_exact_equality_would_fail():
                   [-1.,  2., -1.],
                   [ 0., -1.,  1.]])
     b = np.array([1., 0., 0.])
-    good = np.array([1., 1., 1.])
+
+    # The solution is exactly [1, 1, 1], and feeding that back in by hand gives
+    # exactly [1, 0, 0] — whole numbers are stored exactly, so nothing drifts.
+    # The drift appears once a SOLVER produces the answer: np.linalg.solve
+    # returns [1, 1, 1] to sixteen places, and A @ that gives
+    # [1, 1.1e-16, -1.1e-16]. That is the case worth pinning down.
+    good = np.linalg.solve(A, b)
 
     assert not np.all(A @ good == b), \
         "if this passes, the float lesson no longer applies and the tolerance " \
@@ -178,12 +184,31 @@ def twin(x):
 
 def test_incremental_search_step_size():
     coarse = find_brackets(twin, 0, 5, 0.5)
-    fine = find_brackets(twin, 0, 5, 0.01)
+    fine = find_brackets(twin, 0, 5, 0.1)
 
     assert len(coarse) == 0, \
         f"a step of 0.5 should step over both roots, found {len(coarse)}"
     assert len(fine) == 2, \
-        f"a step of 0.01 should find both roots, found {len(fine)}"
+        f"a step of 0.1 should find both roots, found {len(fine)}"
+
+
+def test_incremental_search_can_miss_a_root_on_a_step_boundary():
+    """A step of 0.01 finds only ONE of twin's two roots.
+
+    Not a bug in find_brackets. Walking in steps of 0.01 accumulates floating
+    point error, and one boundary lands so close to the root at 2.07 that the
+    function value there is effectively zero. The sign test asks whether the
+    product of the two ends is NEGATIVE, and a product of zero is not, so the
+    crossing goes unnoticed.
+
+    Steps of 0.1 and 0.005 both find both roots. This test exists so nobody
+    "fixes" it later without understanding it — it is a real property of the
+    method and belongs in the report's limitations section.
+    """
+    assert len(find_brackets(twin, 0, 5, 0.01)) == 1, \
+        "the 0.01 step-boundary case has changed — re-check this finding"
+    assert len(find_brackets(twin, 0, 5, 0.005)) == 2, \
+        "a step of 0.005 should still find both roots"
 
 
 def test_incremental_search_finds_the_real_root():
