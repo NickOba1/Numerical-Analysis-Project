@@ -3,11 +3,7 @@
 Everything in this project calls these. NumPy and SciPy are used only to check
 them, never to produce an answer.
 
-One rule runs through the whole file: never compare floating-point numbers with
-==. Computers cannot store most decimals exactly, so a correct answer can come
-out as 1.0000000000000002 and a true zero can come out as -8.88e-16. Every
-comparison here uses a tolerance instead.
-"""
+
 
 import numpy as np
 
